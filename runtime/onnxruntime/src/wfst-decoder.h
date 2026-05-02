@@ -71,6 +71,18 @@ class WfstDecoder {
   void LoadHwsRes(int inc_bias, unordered_map<string, int> &hws_map);
   void UnloadHwsRes();
 
+  void SetDebugMode(bool enable);
+  bool IsDebugMode() const;
+  
+  bool ExportHotwordGraphToDot(const std::string &filepath);
+  std::string ExportHotwordGraphToDotString();
+  
+  const std::vector<ArcActivationLog>& GetArcActivationLogs() const;
+  void ClearArcActivationLogs();
+  
+  int GetCurrentFrame() const;
+  void SetCurrentFrame(int frame_idx);
+
  private:
   Vocab* vocab_ = nullptr;
   PhoneSet* phone_set_ = nullptr;
@@ -81,6 +93,8 @@ class WfstDecoder {
   fst::Fst<fst::StdArc>* lm_ = nullptr;
   std::shared_ptr<kaldi::LatticeFasterOnlineDecoder> decoder_ = nullptr;
   std::shared_ptr<BiasLm> bias_lm_ = nullptr;
+  
+  bool debug_mode_ = false;
 };
 } // namespace funasr
 #endif // WFST_DECODER_

@@ -128,14 +128,46 @@ float BiasLm::BiasLmScore(const StateId &his_state, const Label &lab, Label &new
   StateId next_state;
   float score = VALUE_ZERO;
   Matcher matcher(*graph_, fst::MATCH_INPUT);
+  
+  std::vector<ArcActivationLog> temp_logs;
+  
   while (true) {
     StateId prev_state = cur_state;
     matcher.SetState(cur_state);
     if (matcher.Find(lab)) {
       next_state = matcher.Value().nextstate;
-      score += matcher.Value().weight.Value();
+      float arc_weight = matcher.Value().weight.Value();
+      score += arc_weight;
+      
+      if (debug_mode_) {
+        ArcActivationLog log;
+        log.timestamp = GetCurrentTimestamp();
+        log.from_state = cur_state;
+        log.to_state = next_state;
+        log.label = lab;
+        log.phone_label = GetPhoneLabel(lab);
+        log.weight_gain = arc_weight;
+        log.is_backoff = false;
+        log.frame_idx = current_frame_;
+        temp_logs.push_back(log);
+      }
+      
       if (node_list_[next_state].is_final_) {
-        score = score + graph_->Final(next_state).Value();
+        float final_weight = graph_->Final(next_state).Value();
+        score = score + final_weight;
+        
+        if (debug_mode_) {
+          ArcActivationLog log;
+          log.timestamp = GetCurrentTimestamp();
+          log.from_state = next_state;
+          log.to_state = next_state;
+          log.label = 0;
+          log.phone_label = "FINAL_WEIGHT";
+          log.weight_gain = final_weight;
+          log.is_backoff = false;
+          log.frame_idx = current_frame_;
+          temp_logs.push_back(log);
+        }
       }
       cur_state = next_state;
       break;
@@ -143,8 +175,23 @@ float BiasLm::BiasLmScore(const StateId &his_state, const Label &lab, Label &new
       ArcIterator aiter(*graph_, cur_state);
       const Arc& arc = aiter.Value();
       if (arc.ilabel == 0) {
-        score += arc.weight.Value();
+        float backoff_weight = arc.weight.Value();
+        score += backoff_weight;
         next_state = arc.nextstate;
+        
+        if (debug_mode_) {
+          ArcActivationLog log;
+          log.timestamp = GetCurrentTimestamp();
+          log.from_state = cur_state;
+          log.to_state = next_state;
+          log.label = 0;
+          log.phone_label = "ε (backoff)";
+          log.weight_gain = backoff_weight;
+          log.is_backoff = true;
+          log.frame_idx = current_frame_;
+          temp_logs.push_back(log);
+        }
+        
         cur_state = next_state;
       }
       if (prev_state == ROOT_NODE && cur_state == ROOT_NODE) {
@@ -152,6 +199,13 @@ float BiasLm::BiasLmScore(const StateId &his_state, const Label &lab, Label &new
       }
     }
   }
+  
+  if (debug_mode_ && !temp_logs.empty()) {
+    for (const auto& log : temp_logs) {
+      arc_activation_logs_.push_back(log);
+    }
+  }
+  
   new_state = cur_state;
   return score;
 }
@@ -176,5 +230,148 @@ void BiasLm::VocabIdToPhnIdVector(int vocab_id, std::vector<int> &phn_ids) {
 std::string BiasLm::GetPhoneLabel(int phone_id) {
   if (phone_id < 0 || phone_id >= phn_set_.Size()) { return ""; }
   return phn_set_.Id2String(phone_id);
+}
+
+void BiasLm::StoreHotwordInfo(const std::vector<std::vector<int>> &split_id_vec,
+                               const std::vector<float> &custom_weight,
+                               const std::vector<std::string> &hotword_texts) {
+  hotword_phone_ids_ = split_id_vec;
+  hotword_weights_ = custom_weight;
+  hotword_texts_ = hotword_texts;
+}
+
+std::string BiasLm::GetStateLabel(StateId state_id) {
+  std::stringstream ss;
+  ss << "S" << state_id;
+  
+  if (state_id == 0) {
+    ss << " (ROOT)";
+  }
+  
+  if (state_id < node_list_.size()) {
+    const Node &node = node_list_[state_id];
+    if (node.is_final_) {
+      ss << " [FINAL]";
+    }
+    if (node.back_off_ != -1 && node.back_off_ != state_id) {
+      ss << " backoff=" << node.back_off_;
+    }
+    ss << " score=" << node.score_;
+  }
+  
+  return ss.str();
+}
+
+std::string BiasLm::GetArcLabel(const Arc &arc) {
+  std::stringstream ss;
+  
+  if (arc.ilabel == 0) {
+    ss << "ε (backoff)";
+  } else {
+    std::string phone_label = GetPhoneLabel(arc.ilabel);
+    if (!phone_label.empty()) {
+      ss << phone_label;
+    } else {
+      ss << "id:" << arc.ilabel;
+    }
+  }
+  
+  ss << " / " << arc.weight.Value();
+  
+  return ss.str();
+}
+
+std::string BiasLm::ExportToDotString() {
+  if (!graph_) {
+    return "digraph G {}";
+  }
+  
+  std::stringstream dot;
+  dot << "digraph WFST_HotwordNetwork {" << std::endl;
+  dot << "  rankdir=LR;" << std::endl;
+  dot << "  node [shape=circle, style=filled, fillcolor=white];" << std::endl;
+  dot << "  edge [fontsize=10];" << std::endl;
+  dot << std::endl;
+  
+  dot << "  // Start state" << std::endl;
+  dot << "  0 [shape=doublecircle, fillcolor=lightgreen, label=\"" << GetStateLabel(0) << "\"];" << std::endl;
+  dot << std::endl;
+  
+  int num_states = graph_->NumStates();
+  for (StateId s = 1; s < num_states; ++s) {
+    bool is_final = (s < node_list_.size() && node_list_[s].is_final_);
+    bool has_backoff = (s < node_list_.size() && node_list_[s].back_off_ != -1 && node_list_[s].back_off_ != s);
+    
+    dot << "  " << s << " [";
+    if (is_final) {
+      dot << "shape=doublecircle, fillcolor=lightblue, ";
+    } else if (has_backoff) {
+      dot << "fillcolor=lightyellow, ";
+    }
+    dot << "label=\"" << GetStateLabel(s) << "\"];" << std::endl;
+  }
+  dot << std::endl;
+  
+  dot << "  // Normal arcs (non-backoff)" << std::endl;
+  for (StateId s = 0; s < num_states; ++s) {
+    for (ArcIterator aiter(*graph_, s); !aiter.Done(); aiter.Next()) {
+      const Arc &arc = aiter.Value();
+      
+      std::string color = "black";
+      std::string style = "solid";
+      
+      if (arc.ilabel == 0) {
+        color = "red";
+        style = "dashed";
+        dot << "  // Backoff arc" << std::endl;
+      }
+      
+      dot << "  " << s << " -> " << arc.nextstate 
+          << " [label=\"" << GetArcLabel(arc) << "\"";
+      if (color != "black") {
+        dot << ", color=" << color;
+      }
+      if (style != "solid") {
+        dot << ", style=" << style;
+      }
+      dot << "];" << std::endl;
+    }
+  }
+  dot << std::endl;
+  
+  if (!hotword_texts_.empty()) {
+    dot << "  // Hotword legend" << std::endl;
+    dot << "  subgraph cluster_legend {" << std::endl;
+    dot << "    style=filled;" << std::endl;
+    dot << "    color=lightgray;" << std::endl;
+    dot << "    label=\"Hotwords\";" << std::endl;
+    dot << "    node [shape=plaintext];" << std::endl;
+    
+    for (size_t i = 0; i < hotword_texts_.size(); ++i) {
+      dot << "    hw" << i << " [label=\"" << hotword_texts_[i] 
+          << " (weight=" << hotword_weights_[i] << ")\"];" << std::endl;
+    }
+    dot << "  }" << std::endl;
+  }
+  
+  dot << "}" << std::endl;
+  
+  return dot.str();
+}
+
+bool BiasLm::ExportToDot(const std::string &filepath) {
+  std::string dot_content = ExportToDotString();
+  
+  std::ofstream outfile(filepath);
+  if (!outfile.is_open()) {
+    LOG(ERROR) << "Failed to open file for writing: " << filepath;
+    return false;
+  }
+  
+  outfile << dot_content;
+  outfile.close();
+  
+  LOG(INFO) << "Successfully exported WFST graph to: " << filepath;
+  return true;
 }
 }

@@ -131,3 +131,13 @@ _FUNASRAPI void			FunASRWfstDecoderUninit(FUNASR_DEC_HANDLE handle);
 _FUNASRAPI void			FunWfstDecoderLoadHwsRes(FUNASR_DEC_HANDLE handle, int inc_bias, std::unordered_map<std::string, int> &hws_map);
 _FUNASRAPI void			FunWfstDecoderUnloadHwsRes(FUNASR_DEC_HANDLE handle);
 
+// wfst hotword debug APIs
+_FUNASRAPI void			FunWfstDecoderSetDebugMode(FUNASR_DEC_HANDLE handle, FUNASR_BOOL enable);
+_FUNASRAPI FUNASR_BOOL	FunWfstDecoderIsDebugMode(FUNASR_DEC_HANDLE handle);
+_FUNASRAPI FUNASR_BOOL	FunWfstDecoderExportHotwordGraphToDot(FUNASR_DEC_HANDLE handle, const char* filepath);
+_FUNASRAPI const char*	FunWfstDecoderExportHotwordGraphToDotString(FUNASR_DEC_HANDLE handle);
+_FUNASRAPI int			FunWfstDecoderGetArcActivationLogCount(FUNASR_DEC_HANDLE handle);
+_FUNASRAPI const char*	FunWfstDecoderGetArcActivationLogAsJson(FUNASR_DEC_HANDLE handle, int index);
+_FUNASRAPI void			FunWfstDecoderClearArcActivationLogs(FUNASR_DEC_HANDLE handle);
+_FUNASRAPI FUNASR_BOOL	FunWfstDecoderWriteActivationReport(FUNASR_DEC_HANDLE handle, const char* filepath);
+

@@ -111,4 +111,59 @@ void WfstDecoder::UnloadHwsRes() {
   }
 }
 
+void WfstDecoder::SetDebugMode(bool enable) {
+  debug_mode_ = enable;
+  if (bias_lm_) {
+    bias_lm_->SetDebugMode(enable);
+  }
+}
+
+bool WfstDecoder::IsDebugMode() const {
+  return debug_mode_;
+}
+
+bool WfstDecoder::ExportHotwordGraphToDot(const std::string &filepath) {
+  if (!bias_lm_) {
+    LOG(ERROR) << "BiasLm is not initialized, cannot export graph.";
+    return false;
+  }
+  return bias_lm_->ExportToDot(filepath);
+}
+
+std::string WfstDecoder::ExportHotwordGraphToDotString() {
+  if (!bias_lm_) {
+    LOG(ERROR) << "BiasLm is not initialized, cannot export graph.";
+    return "digraph G {}";
+  }
+  return bias_lm_->ExportToDotString();
+}
+
+const std::vector<ArcActivationLog>& WfstDecoder::GetArcActivationLogs() const {
+  static std::vector<ArcActivationLog> empty_logs;
+  if (!bias_lm_) {
+    return empty_logs;
+  }
+  return bias_lm_->GetArcActivationLogs();
+}
+
+void WfstDecoder::ClearArcActivationLogs() {
+  if (bias_lm_) {
+    bias_lm_->ClearArcActivationLogs();
+  }
+}
+
+int WfstDecoder::GetCurrentFrame() const {
+  if (bias_lm_) {
+    return bias_lm_->GetCurrentFrame();
+  }
+  return cur_frame_;
+}
+
+void WfstDecoder::SetCurrentFrame(int frame_idx) {
+  cur_frame_ = frame_idx;
+  if (bias_lm_) {
+    bias_lm_->SetCurrentFrame(frame_idx);
+  }
+}
+
 } // namespace funasr
