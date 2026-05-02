@@ -1,0 +1,85 @@
+========================================
+WFST Hotword Arc Activation Report
+========================================
+
+Total arc activations: 66
+
+Summary:
+  - Non-backoff arcs: 61
+  - Backoff arcs: 5
+  - Total weight gain: 934.73
+
+----------------------------------------
+Detailed Logs:
+----------------------------------------
+
+[0] | Frame=0 | State: 0 -> 4 | Label: 1 | (通) | Gain: 20.00 | TS: 1777718870622651
+[1] | Frame=1 | State: 4 -> 5 | Label: 2 | (义) | Gain: 20.00 | TS: 1777718870622651
+[2] | Frame=1 | State: 5 -> 5 | Label: 0 | (FINAL) | Gain: 2.00 | TS: 1777718870622651
+[3] | Frame=5 | State: 0 -> 1 | Label: 1 | (阿) | Gain: 20.00 | TS: 1777718870622651
+[4] | Frame=10 | State: 1 -> 2 | Label: 2 | (里) | Gain: 20.00 | TS: 1777718870622651
+[5] | Frame=13 | State: 2 -> 3 | Label: 3 | (云) | Gain: 20.00 | TS: 1777718870622651
+[6] | Frame=13 | State: 3 -> 3 | Label: 0 | (FINAL) | Gain: 4.00 | TS: 1777718870622651
+[7] | Frame=15 | State: 0 -> 1 | Label: 1 | (阿) | Gain: 20.00 | TS: 1777718870622651
+[8] | Frame=21 | State: 1 -> 2 | Label: 2 | (里) | Gain: 20.00 | TS: 1777718870622651
+[9] | Frame=28 | State: 2 -> 3 | Label: 3 | (云) | Gain: 20.00 | TS: 1777718870622651
+[10] | Frame=28 | State: 3 -> 3 | Label: 0 | (FINAL) | Gain: 4.00 | TS: 1777718870622651
+[11] | Frame=32 | State: 0 -> 4 | Label: 1 | (通) | Gain: 20.00 | TS: 1777718870622651
+[12] | Frame=34 | State: 4 -> 5 | Label: 2 | (义) | Gain: 20.00 | TS: 1777718870622651
+[13] | Frame=34 | State: 5 -> 5 | Label: 0 | (FINAL) | Gain: 2.00 | TS: 1777718870622651
+[14] | Frame=36 | State: 0 -> 4 | Label: 1 | (通) | Gain: 20.00 | TS: 1777718870622651
+[15] | Frame=37 | State: 4 -> 5 | Label: 2 | (义) | Gain: 20.00 | TS: 1777718870622651
+[16] | Frame=37 | State: 5 -> 5 | Label: 0 | (FINAL) | Gain: 2.00 | TS: 1777718870622651
+[17] | Frame=40 | State: 0 -> 4 | Label: 1 | (通) | Gain: 20.00 | TS: 1777718870622651
+[18] | Frame=46 | State: 4 -> 5 | Label: 2 | (义) | Gain: 20.00 | TS: 1777718870622651
+[19] | Frame=46 | State: 5 -> 5 | Label: 0 | (FINAL) | Gain: 2.00 | TS: 1777718870622651
+[20] | Frame=49 | State: 0 -> 1 | Label: 1 | (阿) | Gain: 20.00 | TS: 1777718870622651
+[21] | Frame=53 | State: 1 -> 2 | Label: 2 | (里) | Gain: 20.00 | TS: 1777718870622651
+[22] | Frame=58 | State: 2 -> 3 | Label: 3 | (云) | Gain: 20.00 | TS: 1777718870622651
+[23] | Frame=58 | State: 3 -> 3 | Label: 0 | (FINAL) | Gain: 4.00 | TS: 1777718870622651
+[24] | Frame=59 | State: 0 -> 1 | Label: 1 | (阿) | Gain: 20.00 | TS: 1777718870622651
+[25] | Frame=61 | State: 1 -> 0 | Label: 0 | (ε) | Gain: -3.38 | [BACKOFF] | TS: 1777718870622651
+[26] | Frame=62 | State: 0 -> 4 | Label: 1 | (通) | Gain: 20.00 | TS: 1777718870622651
+[27] | Frame=64 | State: 4 -> 0 | Label: 0 | (ε) | Gain: -0.61 | [BACKOFF] | TS: 1777718870622651
+[28] | Frame=68 | State: 0 -> 4 | Label: 1 | (通) | Gain: 20.00 | TS: 1777718870622651
+[29] | Frame=76 | State: 4 -> 5 | Label: 2 | (义) | Gain: 20.00 | TS: 1777718870622651
+[30] | Frame=76 | State: 5 -> 5 | Label: 0 | (FINAL) | Gain: 2.00 | TS: 1777718870622651
+[31] | Frame=78 | State: 0 -> 1 | Label: 1 | (阿) | Gain: 20.00 | TS: 1777718870622651
+[32] | Frame=79 | State: 1 -> 2 | Label: 2 | (里) | Gain: 20.00 | TS: 1777718870622651
+[33] | Frame=80 | State: 2 -> 3 | Label: 3 | (云) | Gain: 20.00 | TS: 1777718870622651
+[34] | Frame=80 | State: 3 -> 3 | Label: 0 | (FINAL) | Gain: 4.00 | TS: 1777718870622651
+[35] | Frame=82 | State: 0 -> 4 | Label: 1 | (通) | Gain: 20.00 | TS: 1777718870622651
+[36] | Frame=83 | State: 4 -> 5 | Label: 2 | (义) | Gain: 20.00 | TS: 1777718870622651
+[37] | Frame=83 | State: 5 -> 5 | Label: 0 | (FINAL) | Gain: 2.00 | TS: 1777718870622651
+[38] | Frame=87 | State: 0 -> 4 | Label: 1 | (通) | Gain: 20.00 | TS: 1777718870622651
+[39] | Frame=89 | State: 4 -> 0 | Label: 0 | (ε) | Gain: -1.73 | [BACKOFF] | TS: 1777718870622651
+[40] | Frame=92 | State: 0 -> 1 | Label: 1 | (阿) | Gain: 20.00 | TS: 1777718870622651
+[41] | Frame=93 | State: 1 -> 2 | Label: 2 | (里) | Gain: 20.00 | TS: 1777718870622651
+[42] | Frame=94 | State: 2 -> 3 | Label: 3 | (云) | Gain: 20.00 | TS: 1777718870622651
+[43] | Frame=94 | State: 3 -> 3 | Label: 0 | (FINAL) | Gain: 4.00 | TS: 1777718870622651
+[44] | Frame=95 | State: 0 -> 1 | Label: 1 | (阿) | Gain: 20.00 | TS: 1777718870622651
+[45] | Frame=96 | State: 1 -> 0 | Label: 0 | (ε) | Gain: -0.96 | [BACKOFF] | TS: 1777718870622651
+[46] | Frame=99 | State: 0 -> 1 | Label: 1 | (阿) | Gain: 20.00 | TS: 1777718870622651
+[47] | Frame=101 | State: 1 -> 2 | Label: 2 | (里) | Gain: 20.00 | TS: 1777718870622651
+[48] | Frame=104 | State: 2 -> 3 | Label: 3 | (云) | Gain: 20.00 | TS: 1777718870622651
+[49] | Frame=104 | State: 3 -> 3 | Label: 0 | (FINAL) | Gain: 4.00 | TS: 1777718870622651
+[50] | Frame=105 | State: 0 -> 4 | Label: 1 | (通) | Gain: 20.00 | TS: 1777718870622651
+[51] | Frame=106 | State: 4 -> 5 | Label: 2 | (义) | Gain: 20.00 | TS: 1777718870622651
+[52] | Frame=106 | State: 5 -> 5 | Label: 0 | (FINAL) | Gain: 2.00 | TS: 1777718870622651
+[53] | Frame=107 | State: 0 -> 4 | Label: 1 | (通) | Gain: 20.00 | TS: 1777718870622651
+[54] | Frame=108 | State: 4 -> 5 | Label: 2 | (义) | Gain: 20.00 | TS: 1777718870622651
+[55] | Frame=108 | State: 5 -> 5 | Label: 0 | (FINAL) | Gain: 2.00 | TS: 1777718870622651
+[56] | Frame=114 | State: 0 -> 1 | Label: 1 | (阿) | Gain: 20.00 | TS: 1777718870622651
+[57] | Frame=116 | State: 1 -> 2 | Label: 2 | (里) | Gain: 20.00 | TS: 1777718870622651
+[58] | Frame=117 | State: 2 -> 0 | Label: 0 | (ε) | Gain: -4.59 | [BACKOFF] | TS: 1777718870622651
+[59] | Frame=121 | State: 0 -> 1 | Label: 1 | (阿) | Gain: 20.00 | TS: 1777718870622651
+[60] | Frame=124 | State: 1 -> 2 | Label: 2 | (里) | Gain: 20.00 | TS: 1777718870622651
+[61] | Frame=126 | State: 2 -> 3 | Label: 3 | (云) | Gain: 20.00 | TS: 1777718870622651
+[62] | Frame=126 | State: 3 -> 3 | Label: 0 | (FINAL) | Gain: 4.00 | TS: 1777718870622651
+[63] | Frame=129 | State: 0 -> 4 | Label: 1 | (通) | Gain: 20.00 | TS: 1777718870622651
+[64] | Frame=130 | State: 4 -> 5 | Label: 2 | (义) | Gain: 20.00 | TS: 1777718870622651
+[65] | Frame=130 | State: 5 -> 5 | Label: 0 | (FINAL) | Gain: 2.00 | TS: 1777718870622651
+
+========================================
+End of Report
+========================================

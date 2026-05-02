@@ -892,3 +892,155 @@
 			return;
 		wfst_decoder->UnloadHwsRes();
 	}
+
+	static std::string g_dot_string_buffer;
+	static std::string g_json_log_buffer;
+
+	_FUNASRAPI void FunWfstDecoderSetDebugMode(FUNASR_DEC_HANDLE handle, FUNASR_BOOL enable)
+	{
+		funasr::WfstDecoder* wfst_decoder = (funasr::WfstDecoder*)handle;
+		if (!wfst_decoder)
+			return;
+		wfst_decoder->SetDebugMode(enable == FUNASR_TRUE);
+	}
+
+	_FUNASRAPI FUNASR_BOOL FunWfstDecoderIsDebugMode(FUNASR_DEC_HANDLE handle)
+	{
+		funasr::WfstDecoder* wfst_decoder = (funasr::WfstDecoder*)handle;
+		if (!wfst_decoder)
+			return FUNASR_FALSE;
+		return wfst_decoder->IsDebugMode() ? FUNASR_TRUE : FUNASR_FALSE;
+	}
+
+	_FUNASRAPI FUNASR_BOOL FunWfstDecoderExportHotwordGraphToDot(FUNASR_DEC_HANDLE handle, const char* filepath)
+	{
+		funasr::WfstDecoder* wfst_decoder = (funasr::WfstDecoder*)handle;
+		if (!wfst_decoder || !filepath)
+			return FUNASR_FALSE;
+		return wfst_decoder->ExportHotwordGraphToDot(std::string(filepath)) ? FUNASR_TRUE : FUNASR_FALSE;
+	}
+
+	_FUNASRAPI const char* FunWfstDecoderExportHotwordGraphToDotString(FUNASR_DEC_HANDLE handle)
+	{
+		funasr::WfstDecoder* wfst_decoder = (funasr::WfstDecoder*)handle;
+		if (!wfst_decoder)
+			return "";
+		g_dot_string_buffer = wfst_decoder->ExportHotwordGraphToDotString();
+		return g_dot_string_buffer.c_str();
+	}
+
+	_FUNASRAPI int FunWfstDecoderGetArcActivationLogCount(FUNASR_DEC_HANDLE handle)
+	{
+		funasr::WfstDecoder* wfst_decoder = (funasr::WfstDecoder*)handle;
+		if (!wfst_decoder)
+			return 0;
+		return static_cast<int>(wfst_decoder->GetArcActivationLogs().size());
+	}
+
+	_FUNASRAPI const char* FunWfstDecoderGetArcActivationLogAsJson(FUNASR_DEC_HANDLE handle, int index)
+	{
+		funasr::WfstDecoder* wfst_decoder = (funasr::WfstDecoder*)handle;
+		if (!wfst_decoder)
+			return "{}";
+		
+		const auto& logs = wfst_decoder->GetArcActivationLogs();
+		if (index < 0 || static_cast<size_t>(index) >= logs.size())
+			return "{}";
+		
+		const auto& log = logs[index];
+		std::stringstream ss;
+		ss << "{";
+		ss << "\"timestamp\":" << log.timestamp << ",";
+		ss << "\"from_state\":" << log.from_state << ",";
+		ss << "\"to_state\":" << log.to_state << ",";
+		ss << "\"label\":" << log.label << ",";
+		ss << "\"phone_label\":\"" << log.phone_label << "\",";
+		ss << "\"weight_gain\":" << log.weight_gain << ",";
+		ss << "\"is_backoff\":" << (log.is_backoff ? "true" : "false") << ",";
+		ss << "\"frame_idx\":" << log.frame_idx;
+		ss << "}";
+		
+		g_json_log_buffer = ss.str();
+		return g_json_log_buffer.c_str();
+	}
+
+	_FUNASRAPI void FunWfstDecoderClearArcActivationLogs(FUNASR_DEC_HANDLE handle)
+	{
+		funasr::WfstDecoder* wfst_decoder = (funasr::WfstDecoder*)handle;
+		if (!wfst_decoder)
+			return;
+		wfst_decoder->ClearArcActivationLogs();
+	}
+
+	_FUNASRAPI FUNASR_BOOL FunWfstDecoderWriteActivationReport(FUNASR_DEC_HANDLE handle, const char* filepath)
+	{
+		funasr::WfstDecoder* wfst_decoder = (funasr::WfstDecoder*)handle;
+		if (!wfst_decoder || !filepath)
+			return FUNASR_FALSE;
+		
+		const auto& logs = wfst_decoder->GetArcActivationLogs();
+		
+		std::ofstream outfile(filepath);
+		if (!outfile.is_open()) {
+			LOG(ERROR) << "Failed to open report file: " << filepath;
+			return FUNASR_FALSE;
+		}
+		
+		outfile << "========================================" << std::endl;
+		outfile << "WFST Hotword Arc Activation Report" << std::endl;
+		outfile << "========================================" << std::endl;
+		outfile << std::endl;
+		outfile << "Total arc activations: " << logs.size() << std::endl;
+		outfile << std::endl;
+		
+		float total_gain = 0.0f;
+		int non_backoff_count = 0;
+		int backoff_count = 0;
+		
+		for (const auto& log : logs) {
+			total_gain += log.weight_gain;
+			if (log.is_backoff) {
+				backoff_count++;
+			} else {
+				non_backoff_count++;
+			}
+		}
+		
+		outfile << "Summary:" << std::endl;
+		outfile << "  - Non-backoff arcs: " << non_backoff_count << std::endl;
+		outfile << "  - Backoff arcs: " << backoff_count << std::endl;
+		outfile << "  - Total weight gain: " << total_gain << std::endl;
+		outfile << std::endl;
+		outfile << "----------------------------------------" << std::endl;
+		outfile << "Detailed Logs:" << std::endl;
+		outfile << "----------------------------------------" << std::endl;
+		outfile << std::endl;
+		
+		for (size_t i = 0; i < logs.size(); ++i) {
+			const auto& log = logs[i];
+			outfile << "[" << i << "] ";
+			outfile << "Frame=" << log.frame_idx << " | ";
+			outfile << "State: " << log.from_state << " -> " << log.to_state << " | ";
+			outfile << "Label: " << log.label;
+			if (!log.phone_label.empty()) {
+				outfile << " (" << log.phone_label << ")";
+			}
+			outfile << " | ";
+			outfile << "Gain: " << log.weight_gain;
+			if (log.is_backoff) {
+				outfile << " [BACKOFF]";
+			}
+			outfile << " | ";
+			outfile << "TS: " << log.timestamp;
+			outfile << std::endl;
+		}
+		
+		outfile << std::endl;
+		outfile << "========================================" << std::endl;
+		outfile << "End of Report" << std::endl;
+		outfile << "========================================" << std::endl;
+		
+		outfile.close();
+		LOG(INFO) << "Successfully wrote activation report to: " << filepath;
+		return FUNASR_TRUE;
+	}

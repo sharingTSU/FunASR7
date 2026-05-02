@@ -1,0 +1,38 @@
+digraph WFST_HotwordNetwork {
+  rankdir=LR;
+  node [shape=circle, style=filled, fillcolor=white];
+  edge [fontsize=10];
+
+  // Start state
+  0 [shape=doublecircle, fillcolor=lightgreen, label="S0 (ROOT)"];
+
+  1 [label="S1 | score=20.0"];
+  2 [label="S2 | score=40.0"];
+  3 [shape=doublecircle, fillcolor=lightblue, label="S3 | [FINAL] | score=60.0"];
+  4 [label="S4 | score=20.0"];
+  5 [shape=doublecircle, fillcolor=lightblue, label="S5 | [FINAL] | score=40.0"];
+
+  // Normal arcs
+  0 -> 1 [label="阿 / 20.0"];
+  1 -> 2 [label="里 / 20.0"];
+  2 -> 3 [label="云 / 20.0"];
+  0 -> 4 [label="通 / 20.0"];
+  4 -> 5 [label="义 / 20.0"];
+
+  // Backoff arcs (dashed red)
+  1 -> 0 [label="ε (backoff) / -20.0", color=red, style=dashed];
+  4 -> 0 [label="ε (backoff) / -20.0", color=red, style=dashed];
+  2 -> 0 [label="ε (backoff) / -40.0", color=red, style=dashed];
+  5 -> 0 [label="ε (backoff) / 0.0", color=red, style=dashed];
+  3 -> 0 [label="ε (backoff) / 0.0", color=red, style=dashed];
+
+  // Hotword legend
+  subgraph cluster_legend {
+    style=filled;
+    color=lightgray;
+    label="Hotwords";
+    node [shape=plaintext];
+    hw0 [label="阿里云 (weight=4)"];
+    hw1 [label="通义 (weight=2)"];
+  }
+}

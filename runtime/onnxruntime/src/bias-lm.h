@@ -1,6 +1,10 @@
 #ifndef BIAS_LM_
 #define BIAS_LM_
 #include <assert.h>
+#include <fstream>
+#include <sstream>
+#include <unordered_map>
+#include <chrono>
 #include "util.h"
 #include "fst/fstlib.h"
 #include "phone-set.h"
@@ -10,7 +14,7 @@
 #ifdef _WIN32
 #include "win_func.h"
 #endif
-// node type
+
 #define ROOT_NODE 0
 #define VALUE_ZERO 0.0f
 
@@ -21,6 +25,20 @@ typedef typename Arc::Weight Weight;
 typedef typename Arc::Label Label;
 typedef typename fst::SortedMatcher<fst::StdVectorFst> Matcher;
 typedef typename fst::ArcIterator<fst::StdVectorFst> ArcIterator;
+
+struct ArcActivationLog {
+    int64_t timestamp;
+    StateId from_state;
+    StateId to_state;
+    Label label;
+    std::string phone_label;
+    float weight_gain;
+    bool is_backoff;
+    int frame_idx;
+    
+    ArcActivationLog() : timestamp(0), from_state(0), to_state(0), label(0), 
+                        weight_gain(0.0f), is_backoff(false), frame_idx(-1) {}
+};
 
 class Node {
  public:
@@ -41,7 +59,7 @@ class BiasLm {
  public:
   BiasLm(const string &hws_file, const string &cfg_file, 
     const PhoneSet& phn_set, const Vocab& vocab) :
-    phn_set_(phn_set), vocab_(vocab) {
+    phn_set_(phn_set), vocab_(vocab), debug_mode_(false), current_frame_(0) {
     std::string line;
     std::ifstream ifs_hws(hws_file.c_str());
     std::vector<float> custom_weight;
@@ -94,7 +112,7 @@ class BiasLm {
 
   BiasLm(unordered_map<string, int> &hws_map, int inc_bias,
     const PhoneSet& phn_set, const Vocab& vocab) :
-    phn_set_(phn_set), vocab_(vocab) {
+    phn_set_(phn_set), vocab_(vocab), debug_mode_(false), current_frame_(0) {
     std::vector<float> custom_weight;
     std::vector<std::vector<int>> split_id_vec;
 
@@ -139,12 +157,50 @@ class BiasLm {
   void VocabIdToPhnIdVector(int vocab_id, std::vector<int> &phn_ids);
   void LoadCfgFromYaml(const char* filename, BiasLmOption &opt);
   std::string GetPhoneLabel(int phone_id);
+
+  void SetDebugMode(bool enable) { debug_mode_ = enable; }
+  bool IsDebugMode() const { return debug_mode_; }
+  
+  bool ExportToDot(const std::string &filepath);
+  std::string ExportToDotString();
+  
+  void SetCurrentFrame(int frame_idx) { current_frame_ = frame_idx; }
+  int GetCurrentFrame() const { return current_frame_; }
+  
+  const std::vector<ArcActivationLog>& GetArcActivationLogs() const { 
+    return arc_activation_logs_; 
+  }
+  void ClearArcActivationLogs() { 
+    arc_activation_logs_.clear(); 
+  }
+  
+  void StoreHotwordInfo(const std::vector<std::vector<int>> &split_id_vec,
+                         const std::vector<float> &custom_weight,
+                         const std::vector<std::string> &hotword_texts);
+  
+  int64_t GetCurrentTimestamp() {
+    auto now = std::chrono::high_resolution_clock::now();
+    auto duration = now.time_since_epoch();
+    return std::chrono::duration_cast<std::chrono::microseconds>(duration).count();
+  }
+
  private:
   const PhoneSet& phn_set_;
   const Vocab& vocab_;
   std::unique_ptr<fst::StdVectorFst> graph_ = nullptr;
   std::vector<Node> node_list_;
   BiasLmOption opt_;
+  
+  bool debug_mode_;
+  int current_frame_;
+  std::vector<ArcActivationLog> arc_activation_logs_;
+  
+  std::vector<std::vector<int>> hotword_phone_ids_;
+  std::vector<float> hotword_weights_;
+  std::vector<std::string> hotword_texts_;
+  
+  std::string GetStateLabel(StateId state_id);
+  std::string GetArcLabel(const Arc &arc);
 };
 } // namespace funasr
 #endif // BIAS_LM_
